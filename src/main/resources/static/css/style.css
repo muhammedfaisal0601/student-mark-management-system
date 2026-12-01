@@ -1,0 +1,87 @@
+:root {
+    --ink: #1c2b3a;
+    --ink-soft: #5b6b7b;
+    --paper: #f3f5f8;
+    --rule: #d9dee5;
+    --accent: #1f4e79;
+    --pass: #1b7f5c;
+    --distinction: #6a3fb5;
+    --fail: #b3321f;
+    --bs-primary: var(--accent);
+    --bs-primary-rgb: 31, 78, 121;
+}
+
+body {
+    font-family: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+    background: var(--paper);
+    color: var(--ink);
+}
+
+.app-header {
+    background: var(--ink);
+    color: #fff;
+    padding: 1.75rem 0 1.5rem;
+    border-bottom: 4px solid var(--fail);   /* red-pen underline, like a marked paper */
+}
+
+.app-title {
+    font-family: "IBM Plex Serif", Georgia, serif;
+    font-weight: 600;
+    font-size: clamp(1.5rem, 3vw, 2rem);
+    margin-bottom: .25rem;
+}
+
+.app-sub { color: #c5d0dc; max-width: 60ch; }
+
+.summary-strip {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 0;
+    background: #fff;
+    border: 1px solid var(--rule);
+    border-radius: .5rem;
+    margin-bottom: 1.25rem;
+}
+
+.summary-item {
+    padding: .9rem 1.1rem;
+    border-right: 1px solid var(--rule);
+    display: flex;
+    flex-direction: column;
+}
+.summary-item:last-child { border-right: 0; }
+
+.summary-value { font-size: 1.6rem; font-weight: 600; line-height: 1.2; }
+.summary-label { font-size: .85rem; color: var(--ink-soft); }
+
+.toolbar { padding: 1rem 1.1rem; border: 1px solid var(--rule) !important; }
+.form-label { font-weight: 500; font-size: .9rem; margin-bottom: .25rem; }
+
+.card { border: 1px solid var(--rule) !important; border-radius: .5rem; }
+
+.table thead th {
+    background: #eaeef3;
+    font-weight: 600;
+    font-size: .9rem;
+    border-bottom: 1px solid var(--rule);
+    white-space: nowrap;
+}
+
+.marks-cell { font-variant-numeric: tabular-nums; font-weight: 600; }
+
+.badge-result { font-weight: 500; padding: .35em .65em; }
+.badge-fail { background: #f8e1dd; color: var(--fail); }
+.badge-pass { background: #dcf1e8; color: var(--pass); }
+.badge-distinction { background: #ebe3f8; color: var(--distinction); }
+
+.empty-state { padding: 2rem 1rem; text-align: center; color: var(--ink-soft); }
+
+.btn:focus-visible, .form-control:focus, .form-select:focus {
+    outline: 3px solid rgba(31, 78, 121, .35);
+    outline-offset: 1px;
+}
+
+@media (max-width: 575.98px) {
+    .summary-item { border-right: 0; border-bottom: 1px solid var(--rule); }
+    .summary-item:last-child { border-bottom: 0; }
+}

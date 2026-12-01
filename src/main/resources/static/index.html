@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Student Mark Management</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Serif:wght@600&display=swap" rel="stylesheet">
+    <link href="css/style.css" rel="stylesheet">
+</head>
+<body>
+
+<header class="app-header">
+    <div class="container">
+        <h1 class="app-title">Student Mark Register</h1>
+        <p class="app-sub mb-0">Record exam marks, filter results and see who is leading each subject.</p>
+    </div>
+</header>
+
+<main class="container py-4">
+
+    <!-- Summary of the rows currently shown -->
+    <section class="summary-strip" aria-label="Summary">
+        <div class="summary-item"><span class="summary-value" id="statCount">0</span><span class="summary-label">Records shown</span></div>
+        <div class="summary-item"><span class="summary-value" id="statAvg">-</span><span class="summary-label">Average marks</span></div>
+        <div class="summary-item"><span class="summary-value" id="statMax">-</span><span class="summary-label">Highest marks</span></div>
+        <div class="summary-item"><span class="summary-value" id="statPass">-</span><span class="summary-label">Passed (40 and above)</span></div>
+    </section>
+
+    <!-- Report / filter toolbar -->
+    <section class="toolbar card border-0" aria-label="Reports">
+        <div class="row g-3 align-items-end">
+            <div class="col-12 col-md-4">
+                <label for="minMarks" class="form-label">Minimum marks</label>
+                <div class="input-group">
+                    <input type="number" class="form-control" id="minMarks" min="0" max="100" placeholder="e.g. 60">
+                    <button class="btn btn-outline-primary" id="btnThreshold" type="button">Show</button>
+                </div>
+            </div>
+            <div class="col-12 col-md-4">
+                <label for="subjectFilter" class="form-label">Subject</label>
+                <div class="input-group">
+                    <input type="text" class="form-control" id="subjectFilter" list="subjectList" placeholder="e.g. Java">
+                    <datalist id="subjectList"></datalist>
+                    <button class="btn btn-outline-primary" id="btnSubject" type="button">Show</button>
+                </div>
+            </div>
+            <div class="col-12 col-md-4">
+                <label for="topLimit" class="form-label">Top scorers</label>
+                <div class="input-group">
+                    <input type="number" class="form-control" id="topLimit" min="1" placeholder="How many?">
+                    <button class="btn btn-outline-primary" id="btnTop" type="button">Show</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 my-3">
+        <h2 class="h5 mb-0" id="viewTitle">All records</h2>
+        <div class="d-flex gap-2">
+            <button class="btn btn-outline-secondary" id="btnAll" type="button">
+                <i class="bi bi-arrow-counterclockwise"></i> Show all records
+            </button>
+            <button class="btn btn-primary" id="btnAdd" type="button">
+                <i class="bi bi-plus-lg"></i> Add marks
+            </button>
+        </div>
+    </div>
+
+    <div id="alertArea" aria-live="polite"></div>
+
+    <div class="table-responsive card border-0">
+        <table class="table table-hover align-middle mb-0">
+            <thead>
+            <tr>
+                <th scope="col">ID</th>
+                <th scope="col">Student</th>
+                <th scope="col">Subject</th>
+                <th scope="col" class="text-end">Marks</th>
+                <th scope="col">Result</th>
+                <th scope="col">Exam date</th>
+                <th scope="col" class="text-end">Actions</th>
+            </tr>
+            </thead>
+            <tbody id="marksBody"></tbody>
+        </table>
+        <div id="emptyState" class="empty-state d-none">No records to show. Use "Add marks" to enter the first one.</div>
+    </div>
+</main>
+
+<!-- Add / Edit modal -->
+<div class="modal fade" id="markModal" tabindex="-1" aria-labelledby="markModalTitle" aria-hidden="true">
+    <div class="modal-dialog">
+        <form class="modal-content needs-validation" id="markForm" novalidate>
+            <div class="modal-header">
+                <h2 class="modal-title h5" id="markModalTitle">Add marks</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="studentId">
+                <div class="mb-3">
+                    <label for="studentName" class="form-label">Student name</label>
+                    <input type="text" class="form-control" id="studentName" maxlength="100" required>
+                    <div class="invalid-feedback">Enter the student's name.</div>
+                </div>
+                <div class="mb-3">
+                    <label for="subject" class="form-label">Subject</label>
+                    <input type="text" class="form-control" id="subject" maxlength="50" required>
+                    <div class="invalid-feedback">Enter the subject.</div>
+                </div>
+                <div class="row g-3">
+                    <div class="col-6">
+                        <label for="marks" class="form-label">Marks (0 to 100)</label>
+                        <input type="number" class="form-control" id="marks" min="0" max="100" step="1" required>
+                        <div class="invalid-feedback">Marks must be a whole number from 0 to 100.</div>
+                    </div>
+                    <div class="col-6">
+                        <label for="examDate" class="form-label">Exam date</label>
+                        <input type="date" class="form-control" id="examDate" required>
+                        <div class="invalid-feedback">Choose the exam date.</div>
+                    </div>
+                </div>
+                <div class="alert alert-danger d-none mt-3 mb-0" id="formError" role="alert"></div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="submit" class="btn btn-primary" id="btnSave">Save marks</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Delete confirmation modal -->
+<div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title h5" id="deleteModalTitle">Delete this record?</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body" id="deleteMessage"></div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Keep record</button>
+                <button type="button" class="btn btn-danger" id="btnConfirmDelete">Delete record</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
