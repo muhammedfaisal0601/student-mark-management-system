@@ -1,0 +1,344 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Student Mark Management | Dashboard</title>
+
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="/css/style.css?v=3">
+</head>
+
+<body>
+<div class="shell">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="brand">
+            <span class="brand-logo">
+                <i class="bi bi-mortarboard-fill"></i>
+            </span>
+            <span class="brand-text">
+                MarkBook
+                <small>Student Mark Management</small>
+            </span>
+        </div>
+
+        <nav class="side-nav">
+            <a class="side-link active" href="#dashboard" data-page="dashboard">
+                <i class="bi bi-grid-1x2-fill"></i>
+                <span>Dashboard</span>
+            </a>
+
+            <a class="side-link" href="#reports" data-page="reports">
+                <i class="bi bi-funnel-fill"></i>
+                <span>Reports</span>
+            </a>
+
+            <a class="side-link" href="#records" data-page="records">
+                <i class="bi bi-table"></i>
+                <span>Records</span>
+            </a>
+        </nav>
+
+        <div class="side-foot">
+            <div class="avatar avatar-lg">MF</div>
+            <div>
+                <strong>Muhammed Faisal</strong>
+                <small>4AL24CS128 &middot; V Sem CSE</small>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main content -->
+    <div class="content">
+
+        <header class="topbar">
+            <div>
+                <h1 class="page-title">Student Marks Dashboard</h1>
+                <p class="page-sub">Track exam results, filter by subject and spot your top scorers.</p>
+            </div>
+
+            <button class="btn btn-primary btn-lg-soft" id="btnAdd" type="button">
+                <i class="bi bi-plus-lg"></i> Add marks
+            </button>
+        </header>
+
+        <main class="main">
+
+            <!-- DASHBOARD PAGE -->
+            <section id="dashboard" class="page-view stat-grid" aria-label="Dashboard">
+
+                <div class="stat-card">
+                    <span class="stat-icon ic-blue">
+                        <i class="bi bi-people-fill"></i>
+                    </span>
+                    <div>
+                        <span class="stat-value" id="statCount">0</span>
+                        <span class="stat-label">Records shown</span>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <span class="stat-icon ic-violet">
+                        <i class="bi bi-bar-chart-fill"></i>
+                    </span>
+                    <div>
+                        <span class="stat-value" id="statAvg">-</span>
+                        <span class="stat-label">Average marks</span>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <span class="stat-icon ic-amber">
+                        <i class="bi bi-trophy-fill"></i>
+                    </span>
+                    <div>
+                        <span class="stat-value" id="statMax">-</span>
+                        <span class="stat-label">Highest marks</span>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <span class="stat-icon ic-green">
+                        <i class="bi bi-check-circle-fill"></i>
+                    </span>
+                    <div>
+                        <span class="stat-value" id="statPass">-</span>
+                        <span class="stat-label">Passed (40+)</span>
+                    </div>
+                </div>
+
+            </section>
+
+            <!-- REPORTS PAGE -->
+            <section id="reports" class="panel page-view d-none" aria-label="Reports">
+
+                <div class="panel-head">
+                    <h2><i class="bi bi-funnel me-2"></i>Reports &amp; Filters</h2>
+                </div>
+
+                <div class="row g-3 align-items-end">
+
+                    <div class="col-12 col-md-4">
+                        <label for="minMarks" class="form-label">Minimum marks</label>
+                        <div class="input-group">
+                            <span class="input-group-text">
+                                <i class="bi bi-sort-numeric-down"></i>
+                            </span>
+                            <input type="number" class="form-control" id="minMarks"
+                                   min="0" max="100" placeholder="e.g. 60">
+                            <button class="btn btn-soft" id="btnThreshold" type="button">
+                                Apply
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="col-12 col-md-4">
+                        <label for="subjectFilter" class="form-label">Subject</label>
+                        <div class="input-group">
+                            <span class="input-group-text">
+                                <i class="bi bi-book"></i>
+                            </span>
+                            <input type="text" class="form-control" id="subjectFilter"
+                                   list="subjectList" placeholder="e.g. Java">
+                            <datalist id="subjectList"></datalist>
+                            <button class="btn btn-soft" id="btnSubject" type="button">
+                                Apply
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="col-12 col-md-4">
+                        <label for="topLimit" class="form-label">Top scorers</label>
+                        <div class="input-group">
+                            <span class="input-group-text">
+                                <i class="bi bi-award"></i>
+                            </span>
+                            <input type="number" class="form-control" id="topLimit"
+                                   min="1" placeholder="How many?">
+                            <button class="btn btn-soft" id="btnTop" type="button">
+                                Apply
+                            </button>
+                        </div>
+                    </div>
+
+                </div>
+
+                <p class="report-hint mt-3 mb-0">
+                    <i class="bi bi-info-circle me-1"></i>
+                    Choose a filter and click Apply to view matching student records.
+                </p>
+
+            </section>
+
+            <!-- ALERT AREA -->
+            <div id="alertArea" aria-live="polite"></div>
+
+            <!-- RECORDS PAGE -->
+            <section class="panel panel-table page-view d-none" id="records">
+
+                <div class="panel-head">
+                    <h2 id="viewTitle">All records</h2>
+
+                    <div class="head-tools">
+                        <div class="search-wrap">
+                            <i class="bi bi-search"></i>
+                            <input type="search" id="searchBox" class="form-control"
+                                   placeholder="Search name or subject"
+                                   aria-label="Search records">
+                        </div>
+
+                        <button class="btn btn-outline-secondary" id="btnAll" type="button">
+                            <i class="bi bi-arrow-counterclockwise"></i> Reset
+                        </button>
+                    </div>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th scope="col">ID</th>
+                                <th scope="col">Student</th>
+                                <th scope="col">Subject</th>
+                                <th scope="col">Marks</th>
+                                <th scope="col">Result</th>
+                                <th scope="col">Exam date</th>
+                                <th scope="col" class="text-end">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="marksBody"></tbody>
+                    </table>
+                </div>
+
+                <div id="emptyState" class="empty-state d-none">
+                    <i class="bi bi-inbox"></i>
+                    <p>No records to show yet. Click <strong>Add marks</strong> to enter the first one.</p>
+                </div>
+
+            </section>
+
+            <footer class="foot">
+                Student Mark Management &middot; Spring Boot REST API &middot; 4AL24CS128
+            </footer>
+
+        </main>
+    </div>
+</div>
+
+<!-- ADD / EDIT MODAL -->
+<div class="modal fade" id="markModal" tabindex="-1"
+     aria-labelledby="markModalTitle" aria-hidden="true">
+
+    <div class="modal-dialog">
+        <form class="modal-content needs-validation" id="markForm" novalidate>
+
+            <div class="modal-header">
+                <h2 class="modal-title h5" id="markModalTitle">Add marks</h2>
+                <button type="button" class="btn-close"
+                        data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+
+            <div class="modal-body">
+
+                <input type="hidden" id="studentId">
+
+                <div class="mb-3">
+                    <label for="studentName" class="form-label">Student name</label>
+                    <input type="text" class="form-control" id="studentName"
+                           maxlength="100" required>
+                    <div class="invalid-feedback">Enter the student's name.</div>
+                </div>
+
+                <div class="mb-3">
+                    <label for="subject" class="form-label">Subject</label>
+                    <input type="text" class="form-control" id="subject"
+                           maxlength="50" required>
+                    <div class="invalid-feedback">Enter the subject.</div>
+                </div>
+
+                <div class="row g-3">
+
+                    <div class="col-6">
+                        <label for="marks" class="form-label">Marks (0 to 100)</label>
+                        <input type="number" class="form-control" id="marks"
+                               min="0" max="100" step="1" required>
+                        <div class="invalid-feedback">
+                            Marks must be a whole number from 0 to 100.
+                        </div>
+                    </div>
+
+                    <div class="col-6">
+                        <label for="examDate" class="form-label">Exam date</label>
+                        <input type="date" class="form-control" id="examDate" required>
+                        <div class="invalid-feedback">Choose the exam date.</div>
+                    </div>
+
+                </div>
+
+                <div class="alert alert-danger d-none mt-3 mb-0"
+                     id="formError" role="alert"></div>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary"
+                        data-bs-dismiss="modal">Cancel</button>
+
+                <button type="submit" class="btn btn-primary" id="btnSave">
+                    Save marks
+                </button>
+            </div>
+
+        </form>
+    </div>
+</div>
+
+<!-- DELETE CONFIRMATION MODAL -->
+<div class="modal fade" id="deleteModal" tabindex="-1"
+     aria-labelledby="deleteModalTitle" aria-hidden="true">
+
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+
+            <div class="modal-header">
+                <h2 class="modal-title h5" id="deleteModalTitle">
+                    Delete this record?
+                </h2>
+
+                <button type="button" class="btn-close"
+                        data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+
+            <div class="modal-body" id="deleteMessage"></div>
+
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary"
+                        data-bs-dismiss="modal">Keep record</button>
+
+                <button type="button" class="btn btn-danger"
+                        id="btnConfirmDelete">Delete record</button>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<!-- Bootstrap JavaScript -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+<!-- Application JavaScript -->
+<script src="/js/app.js?v=3"></script>
+
+</body>
+</html>
