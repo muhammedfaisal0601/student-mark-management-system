@@ -16,7 +16,10 @@ public class StudentMarkDTO {
     @NotBlank(message = "Subject is required")
     @Size(max = 50, message = "Subject must be at most 50 characters")
     private String subject;
-
+    @NotNull(message = "Semester is required")
+    @Min(value = 1, message = "Semester must be between 1 and 8")
+    @Max(value = 8, message = "Semester must be between 1 and 8")
+    private Integer semester;
     @NotNull(message = "Marks are required")
     @Min(value = 0, message = "Marks must be at least 0")
     @Max(value = 100, message = "Marks must be at most 100")
@@ -28,12 +31,15 @@ public class StudentMarkDTO {
     public StudentMarkDTO() {
     }
 
-    public StudentMarkDTO(Integer studentId, String studentName, String subject, Integer marks, LocalDate examDate) {
+    public StudentMarkDTO(Integer studentId, String studentName,
+            String subject, Integer semester, Integer marks, LocalDate examDate) {
         this.studentId = studentId;
         this.studentName = studentName;
         this.subject = subject;
+        this.semester = semester;
         this.marks = marks;
         this.examDate = examDate;
+    
     }
 
     public Integer getStudentId() { return studentId; }
@@ -46,4 +52,11 @@ public class StudentMarkDTO {
     public void setMarks(Integer marks) { this.marks = marks; }
     public LocalDate getExamDate() { return examDate; }
     public void setExamDate(LocalDate examDate) { this.examDate = examDate; }
+    public Integer getSemester() {
+        return semester;
+    }
+
+    public void setSemester(Integer semester) {
+        this.semester = semester;
+    }
 }

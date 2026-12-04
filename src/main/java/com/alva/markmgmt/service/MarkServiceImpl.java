@@ -1,6 +1,7 @@
 package com.alva.markmgmt.service;
 
 import com.alva.markmgmt.dto.StudentMarkDTO;
+
 import com.alva.markmgmt.entity.StudentMark;
 import com.alva.markmgmt.exception.ResourceNotFoundException;
 import com.alva.markmgmt.repository.MarkRepository;
@@ -9,7 +10,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
-
+import com.alva.markmgmt.entity.Subject;
 /** Layer 2 - Business logic: validations, ranking (Pageable) and DTO mapping. */
 @Service
 @Transactional
@@ -102,16 +103,28 @@ public class MarkServiceImpl implements MarkService {
         if (dto.getExamDate() == null) {
             throw new IllegalArgumentException("Exam date is required");
         }
+        if (dto.getSemester() == null ||
+                dto.getSemester() < 1 || dto.getSemester() > 8) {
+            throw new IllegalArgumentException("Semester must be between 1 and 8");
+        }
     }
 
     private void copyToEntity(StudentMarkDTO dto, StudentMark entity) {
         entity.setStudentName(dto.getStudentName().trim());
         entity.setSubject(dto.getSubject().trim());
+        entity.setSemester(dto.getSemester());
         entity.setMarks(dto.getMarks());
         entity.setExamDate(dto.getExamDate());
     }
 
     private StudentMarkDTO toDto(StudentMark e) {
-        return new StudentMarkDTO(e.getStudentId(), e.getStudentName(), e.getSubject(), e.getMarks(), e.getExamDate());
+        return new StudentMarkDTO(
+                e.getStudentId(),
+                e.getStudentName(),
+                e.getSubject(),
+                e.getSemester(),
+                e.getMarks(),
+                e.getExamDate()
+        );
     }
 }

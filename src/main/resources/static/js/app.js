@@ -2,10 +2,10 @@
 /* =====================================================
    STUDENT MARK MANAGEMENT
    Vanilla JavaScript + Spring Boot REST API
-   API: /api/v1/marks
 ===================================================== */
 
 const API = '/api/v1/marks';
+const SUBJECT_API = '/api/v1/subjects';
 
 let currentRecords = [];
 let allRecords = [];
@@ -103,6 +103,91 @@ async function request(url, options = {}) {
 
 
 /* =====================================================
+   LOAD SUBJECTS BASED ON SEMESTER
+===================================================== */
+
+async function loadSubjects(semester, selectedSubject = '') {
+
+    const subjectSelect = $('subject');
+
+    subjectSelect.innerHTML = '';
+
+    if (!semester) {
+
+        subjectSelect.innerHTML =
+            '<option value="">Select semester first</option>';
+
+        subjectSelect.disabled = true;
+
+        return;
+    }
+
+    subjectSelect.disabled = true;
+
+    subjectSelect.innerHTML =
+        '<option value="">Loading subjects...</option>';
+
+    try {
+
+        const subjects = await request(
+            `${SUBJECT_API}?semester=${encodeURIComponent(semester)}`
+        );
+
+        subjectSelect.innerHTML =
+            '<option value="">Select subject</option>';
+
+        if (!Array.isArray(subjects) || subjects.length === 0) {
+
+            subjectSelect.innerHTML =
+                '<option value="">No subjects available</option>';
+
+            return;
+        }
+
+        subjects.forEach(subject => {
+
+            const option = document.createElement('option');
+
+            option.value = subject.subjectName;
+            option.textContent = subject.subjectName;
+
+            subjectSelect.appendChild(option);
+
+        });
+
+        subjectSelect.disabled = false;
+
+        if (selectedSubject) {
+
+            subjectSelect.value = selectedSubject;
+
+            if (subjectSelect.value !== selectedSubject) {
+                subjectSelect.value = '';
+            }
+        }
+
+    } catch (error) {
+
+        subjectSelect.innerHTML =
+            '<option value="">Unable to load subjects</option>';
+
+        subjectSelect.disabled = true;
+
+        showAlert(error.message, 'danger');
+
+    }
+}
+
+
+// When semester changes, load its subjects
+$('semester').addEventListener('change', () => {
+
+    loadSubjects($('semester').value);
+
+});
+
+
+/* =====================================================
    RESULT AND DATE HELPERS
 ===================================================== */
 
@@ -168,6 +253,7 @@ function barClass(marks) {
 
 /* =====================================================
    RENDER STUDENT RECORDS
+   DISPLAY SEQUENTIAL NUMBERS IN TABLE
 ===================================================== */
 
 function render(recordsToDisplay, title) {
@@ -193,12 +279,13 @@ function render(recordsToDisplay, title) {
 
     const body = $('marksBody');
 
-    body.innerHTML = records.map((record) => `
+    // index + 1 displays sequential IDs starting from 1
+    body.innerHTML = records.map((record, index) => `
 
         <tr>
 
             <td class="text-muted">
-                #${escapeHtml(record.studentId)}
+                #${index + 1}
             </td>
 
             <td>
@@ -271,13 +358,11 @@ function render(recordsToDisplay, title) {
 
     `).join('');
 
-    // Show or hide empty message
     $('emptyState').classList.toggle(
         'd-none',
         records.length > 0
     );
 
-    // Update dashboard statistics
     updateStatistics(records);
 }
 
@@ -387,10 +472,8 @@ async function runReport(path, params, title) {
             throw new Error('Invalid report response from server.');
         }
 
-        // Display report records
         render(records, title);
 
-        // Automatically open Records page
         openPage('records');
 
     } catch (error) {
@@ -404,7 +487,6 @@ async function runReport(path, params, title) {
    REPORT BUTTONS
 ===================================================== */
 
-// Minimum marks report
 $('btnThreshold').addEventListener('click', () => {
 
     const value = $('minMarks').value.trim();
@@ -429,7 +511,6 @@ $('btnThreshold').addEventListener('click', () => {
 });
 
 
-// Subject report
 $('btnSubject').addEventListener('click', () => {
 
     const value = $('subjectFilter').value.trim();
@@ -450,7 +531,6 @@ $('btnSubject').addEventListener('click', () => {
 });
 
 
-// Top scorers report
 $('btnTop').addEventListener('click', () => {
 
     const value = $('topLimit').value.trim();
@@ -471,7 +551,6 @@ $('btnTop').addEventListener('click', () => {
 });
 
 
-// Reset report filters and show all records
 $('btnAll').addEventListener('click', async () => {
 
     $('minMarks').value = '';
@@ -504,7 +583,10 @@ function openForm(record) {
 
         $('studentId').value = record.studentId;
         $('studentName').value = record.studentName;
-        $('subject').value = record.subject;
+        $('semester').value = record.semester;
+
+        loadSubjects(record.semester, record.subject);
+
         $('marks').value = record.marks;
         $('examDate').value = record.examDate;
 
@@ -513,6 +595,11 @@ function openForm(record) {
         $('markModalTitle').textContent = 'Add marks';
 
         $('studentId').value = '';
+
+        $('subject').innerHTML =
+            '<option value="">Select semester first</option>';
+
+        $('subject').disabled = true;
 
     }
 
@@ -551,7 +638,8 @@ $('markForm').addEventListener('submit', async (event) => {
     if (
         !form.checkValidity() ||
         $('studentName').value.trim() === '' ||
-        $('subject').value.trim() === ''
+        !$('semester').value ||
+        !$('subject').value
     ) {
 
         form.classList.add('was-validated');
@@ -563,7 +651,9 @@ $('markForm').addEventListener('submit', async (event) => {
 
         studentName: $('studentName').value.trim(),
 
-        subject: $('subject').value.trim(),
+        semester: Number($('semester').value),
+
+        subject: $('subject').value,
 
         marks: Number(marksValue),
 
@@ -651,7 +741,7 @@ $('marksBody').addEventListener('click', async (event) => {
 
             const record = await request(`${API}/${id}`);
 
-            openForm(record);
+            await openForm(record);
 
         } catch (error) {
 
@@ -743,14 +833,12 @@ $('searchBox').addEventListener('input', () => {
 
 function openPage(pageName) {
 
-    // Hide all pages
     document.querySelectorAll('.page-view').forEach(section => {
 
         section.classList.add('d-none');
 
     });
 
-    // Find selected page
     const selectedPage = document.getElementById(pageName);
 
     if (!selectedPage) {
@@ -760,10 +848,8 @@ function openPage(pageName) {
         return;
     }
 
-    // Display selected page
     selectedPage.classList.remove('d-none');
 
-    // Update active sidebar item
     document.querySelectorAll('.side-link[data-page]').forEach(link => {
 
         link.classList.toggle(
@@ -773,7 +859,6 @@ function openPage(pageName) {
 
     });
 
-    // Update page heading
     const headings = {
 
         dashboard: 'Student Marks Dashboard',
@@ -792,7 +877,6 @@ function openPage(pageName) {
 
     }
 
-    // Scroll to top
     window.scrollTo({
         top: 0,
         behavior: 'smooth'
@@ -819,8 +903,6 @@ document.querySelectorAll('.side-link[data-page]').forEach(link => {
    APPLICATION START
 ===================================================== */
 
-// Show Dashboard first
 openPage('dashboard');
 
-// Load student records from backend
 loadAll();

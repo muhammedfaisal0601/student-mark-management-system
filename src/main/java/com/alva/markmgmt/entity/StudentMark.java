@@ -24,7 +24,8 @@ public class StudentMark {
     @Size(max = 50, message = "Subject must be at most 50 characters")
     @Column(name = "Subject", nullable = false, length = 50)
     private String subject;
-
+    @Column(name = "Semester")
+    private Integer semester;
     @NotNull(message = "Marks are required")
     @Min(value = 0, message = "Marks must be at least 0")
     @Max(value = 100, message = "Marks must be at most 100")
@@ -48,4 +49,11 @@ public class StudentMark {
     public void setMarks(Integer marks) { this.marks = marks; }
     public LocalDate getExamDate() { return examDate; }
     public void setExamDate(LocalDate examDate) { this.examDate = examDate; }
+    public Integer getSemester() {
+        return semester;
+    }
+
+    public void setSemester(Integer semester) {
+        this.semester = semester;
+    }
 }
