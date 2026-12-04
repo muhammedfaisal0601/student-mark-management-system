@@ -59,3 +59,19 @@ Sample POST body:
 - `Pageable` for top-N; `ResponseEntity` status codes (201/200/204/400/404)
 - `@RestControllerAdvice` for global error handling
 - Frontend: `fetch()`, `URLSearchParams`, handling 204 (no `response.json()`)
+
+---
+
+## 📸 Project Screenshots
+
+### 1. Dashboard
+![Dashboard](dashboard.png)
+
+### 2. Add Marks
+![Add Marks](add-marks.png)
+
+### 3. Reports
+![Reports](reports.png)
+
+### 4. Records
+![Records](records.png)
