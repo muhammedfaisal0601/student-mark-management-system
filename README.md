@@ -14,7 +14,7 @@ Controller (`MarkController`) -> Service (`MarkService` / `MarkServiceImpl`) -> 
    (defaults: root / root). The database `markdb` is created automatically.
 3. In Spring Tools: File > Import > Maven > Existing Maven Projects > choose this folder.
 4. Right-click the project > Run As > Spring Boot App.
-5. Open http://localhost:8080
+5. Open https://student-mark-management-system.onrender.com/
 
 No MySQL? Run with the in-memory profile: Run Configurations > Arguments > VM arguments:
 `-Dspring.profiles.active=h2`
@@ -59,3 +59,19 @@ Sample POST body:
 - `Pageable` for top-N; `ResponseEntity` status codes (201/200/204/400/404)
 - `@RestControllerAdvice` for global error handling
 - Frontend: `fetch()`, `URLSearchParams`, handling 204 (no `response.json()`)
+
+---
+
+## 📸 Project Screenshots
+
+### 1. Dashboard
+![Dashboard](dashboard.png)
+
+### 2. Add Marks
+![Add Marks](add-marks.png)
+
+### 3. Reports
+![Reports](reports.png)
+
+### 4. Records
+![Records](records.png)
